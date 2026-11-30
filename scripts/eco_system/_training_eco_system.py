@@ -7,13 +7,13 @@ from tqdm import tqdm
 
 from datasets.data_util import to_gpu
 from models.lovasz_losses import lovasz_softmax_flat
-from scripts.eco_system import GenericEcoSystem
+from scripts.eco_system import GenericEcoSystem, EvalEcoSystem
 import numpy as np
 import matplotlib.pyplot as plt
 from scripts.util import evaluate_cm
 
 
-class TrainingEcoSystem(GenericEcoSystem):
+class TrainingEcoSystem(EvalEcoSystem):
     def __init__(self, config, device, name="Trainer"):
         super().__init__(config=config, device=device, name=name)
 
@@ -66,35 +66,6 @@ class TrainingEcoSystem(GenericEcoSystem):
               (self.epoch, val_miou, best_val_miou))
         return best_val_miou, best_val_loss
 
-    def move_data_to_gpu(self, batch):
-        # ts = time.time_ns()
-        data_dict = dict()
-        keys = batch.keys()
-        Q = queue.Queue()
-        threads = list()
-        for key in keys:
-            param = (batch, key, self.device)
-            t = threading.Thread(target=to_gpu, args=(param, Q))
-            threads.append(t)
-
-        for t in threads:
-            t.start()
-            res = Q.get()
-            data_dict = data_dict | res
-
-        for t in threads:
-            t.join()
-        return data_dict
-
-    def handle_forward_pass(self, data_dict, train=True):
-        label = data_dict['mapped_label'].long().view(-1)
-        if train:
-            logit, indices = self.model(data_dict)
-        else:
-            (logit, _), indices = self.model(data_dict)
-        logit = logit[indices]
-        label = label[indices]
-        return logit, label
 
     def validate_epoch(self):
         self.model.eval()
