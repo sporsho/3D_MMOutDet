@@ -80,12 +80,12 @@ def main(args):
     train_dataset = FusedDataSetSimplified(data_root=args.data_dir, data_set='train', device=device, k=tree_k,
                                            recalculate=False, falling_only=False,
                                            label_conf='../../datasets/binary_desnow_rs.yaml',
-                                           limit=100, drop_thermal=False, drop_rgb=False, )
+                                           limit=None, drop_thermal=False, drop_rgb=False, )
 
     val_dataset = FusedDataSetSimplified(data_root=args.data_dir, data_set='val', device=device, k=tree_k,
                                          recalculate=False, falling_only=False,
                                          label_conf='../../datasets/binary_desnow_rs.yaml',
-                                         limit=100, drop_thermal=False, drop_rgb=False, )
+                                         limit=None, drop_thermal=False, drop_rgb=False, )
     # send the data to trainer
     trainer.set_training_dataset(train_dataset)
     trainer.set_validation_dataset(val_dataset)

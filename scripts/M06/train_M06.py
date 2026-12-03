@@ -1,27 +1,18 @@
 #!/usr/bin/env python3
 import os
 import argparse
-import queue
 import sys
-import threading
 
 import numpy as np
 import torch
 from qhoptim.pyt import QHAdam
 import yaml
-from tqdm import tqdm
-from sklearn.metrics import multilabel_confusion_matrix
 import warnings
-import matplotlib.pyplot as plt
-from datasets.collate import collate_fn_generic
-from datasets.data_util import to_gpu
 from datasets.snowy_scenes import FusedDataSetSimplified
-from models import MidFusedOutDet_PCD_Only
-from models._mid_fused_outdet import MidFusedOutDetM06
-from models.lovasz_losses import lovasz_softmax_flat
+from models import MidFusedOutDetM06
 from scripts.deterministic import configure_randomness
 from scripts.eco_system import TrainingEcoSystem
-from scripts.util import evaluate_cm, LovaszBinarySeg, GenericCriterion
+from scripts.util import LovaszBinarySeg, GenericCriterion
 
 warnings.filterwarnings("ignore")
 
@@ -81,12 +72,12 @@ def main(args):
     train_dataset = FusedDataSetSimplified(data_root=args.data_dir, data_set='train', device=device, k=tree_k,
                                            recalculate=False, falling_only=False,
                                            label_conf='../../datasets/binary_desnow_rs.yaml',
-                                           limit=100, drop_thermal=False, drop_rgb=False, )
+                                           limit=None, drop_thermal=False, drop_rgb=False, )
 
     val_dataset = FusedDataSetSimplified(data_root=args.data_dir, data_set='val', device=device, k=tree_k,
                                          recalculate=False, falling_only=False,
                                          label_conf='../../datasets/binary_desnow_rs.yaml',
-                                         limit=100, drop_thermal=False, drop_rgb=False, )
+                                         limit=None, drop_thermal=False, drop_rgb=False, )
     # send the data to trainer
     trainer.set_training_dataset(train_dataset)
     trainer.set_validation_dataset(val_dataset)
